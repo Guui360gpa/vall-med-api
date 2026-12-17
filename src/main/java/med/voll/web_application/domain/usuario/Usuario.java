@@ -1,14 +1,12 @@
 package med.voll.web_application.domain.usuario;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
+import java.util.Collections;
 
 @Entity
 @Table(name="usuarios")
@@ -21,9 +19,21 @@ public class Usuario implements UserDetails {
     private String email;
     private String senha;
 
+    @Enumerated(EnumType.STRING)
+    private Perfil perfil;
+
+    public Usuario(String nome, String email, String senha, Perfil perfil) {
+        this.nome = nome;
+        this.email = email;
+        this.senha = senha;
+        this.perfil = perfil;
+    }
+
+    public Usuario() {}
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return null;
+        return Collections.singleton(new SimpleGrantedAuthority("ROLE_" + perfil.name()));
     }
 
     @Override
@@ -38,5 +48,13 @@ public class Usuario implements UserDetails {
 
     public String getNome() {
         return nome;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Perfil getPerfil() {
+        return perfil;
     }
 }
